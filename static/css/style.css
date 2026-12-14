@@ -1,0 +1,60 @@
+body {
+  min-height: 100vh;
+}
+
+.login-wrapper {
+  min-height: calc(100vh - 8rem);
+}
+
+.product-tile {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.product-tile:hover {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+}
+
+.sticky-cart {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.kitchen-column {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.timeline {
+  padding-left: 0;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 0.35rem 0 0.35rem 1.1rem;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #adb5bd;
+}
+
+.navbar .nav-link {
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.navbar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.table > :not(caption) > * > * {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}

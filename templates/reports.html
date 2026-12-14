@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Отчёты{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Отчёты</h1>
+    <p class="text-muted mb-0">Период: {{ date_from }} — {{ date_to }}</p>
+  </div>
+</div>
+
+<form class="row g-2 align-items-end mb-4" method="get">
+  <div class="col-sm-4 col-md-3">
+    <label class="form-label small mb-1" for="date_from">С даты</label>
+    <input class="form-control" type="date" id="date_from" name="date_from" value="{{ date_from }}">
+  </div>
+  <div class="col-sm-4 col-md-3">
+    <label class="form-label small mb-1" for="date_to">По дату</label>
+    <input class="form-control" type="date" id="date_to" name="date_to" value="{{ date_to }}">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-danger" type="submit">Показать</button>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Завершённых заказов</div>
+        <div class="display-6">{{ summary.completed_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Выручка</div>
+        <div class="display-6 text-success">{{ summary.revenue|money }} ₽</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Средний чек</div>
+        <div class="display-6">{{ summary.avg_check|round|int|money }} ₽</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Отменено</div>
+        <div class="display-6 text-danger">{{ cancelled }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Выручка по дням</div>
+      {% if by_day %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Дата</th><th class="text-center">Заказов</th><th class="text-end">Выручка</th></tr>
+          </thead>
+          <tbody>
+            {% for row in by_day %}
+            <tr>
+              <td>{{ row.day }}</td>
+              <td class="text-center">{{ row.orders_count }}</td>
+              <td class="text-end">{{ row.revenue|money }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="card-body text-muted">Нет завершённых заказов за период.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Топ-10 позиций</div>
+      {% if top_products %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Позиция</th><th class="text-center">Продано</th><th class="text-end">Сумма</th></tr>
+          </thead>
+          <tbody>
+            {% for row in top_products %}
+            <tr>
+              <td>
+                {{ row.name }} <span class="text-muted small">{{ row.size_label }}</span>
+                <div class="small text-muted">{{ row.category_name }}</div>
+              </td>
+              <td class="text-center">{{ row.qty }}</td>
+              <td class="text-end">{{ row.revenue|money }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="card-body text-muted">Продаж за период нет.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Самовывоз и доставка</div>
+      {% if by_type %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Тип получения</th><th class="text-center">Заказов</th><th class="text-end">Выручка</th></tr>
+          </thead>
+          <tbody>
+            {% for row in by_type %}
+            <tr>
+              <td>{{ order_type_labels.get(row.order_type, row.order_type) }}</td>
+              <td class="text-center">{{ row.orders_count }}</td>
+              <td class="text-end">{{ row.revenue|money }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="card-body text-muted">Нет данных за период.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

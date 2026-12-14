@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Новый заказ{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Новый заказ</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('orders.index') }}">← К списку заказов</a>
+</div>
+
+<form method="post" id="order-form">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">Меню</div>
+        <div class="card-body">
+          <ul class="nav nav-pills flex-wrap gap-1 mb-3" id="category-filter">
+            <li class="nav-item">
+              <button type="button" class="nav-link active" data-filter="all">Все</button>
+            </li>
+            {% for category in categories %}
+            <li class="nav-item">
+              <button type="button" class="nav-link" data-filter="{{ category.id }}">{{ category.name }}</button>
+            </li>
+            {% endfor %}
+          </ul>
+
+          {% for category in categories %}
+          <div class="catalog-section mb-3" data-category="{{ category.id }}">
+            <h2 class="h6 text-uppercase text-muted mt-3">{{ category.name }}</h2>
+            <div class="row g-2">
+              {% for product in products if product.category_id == category.id %}
+              <div class="col-sm-6">
+                <div class="product-tile border rounded p-2 h-100 d-flex flex-column">
+                  <div class="fw-semibold">
+                    {{ product.name }}
+                    {% if product.size_label %}<span class="text-muted small">{{ product.size_label }}</span>{% endif %}
+                  </div>
+                  <div class="small text-muted flex-grow-1">{{ product.description }}</div>
+                  <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="fw-semibold">{{ product.price|money }} ₽</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger add-to-cart"
+                            data-id="{{ product.id }}"
+                            data-name="{{ product.name }}{% if product.size_label %} {{ product.size_label }}{% endif %}"
+                            data-price="{{ product.price }}">Добавить</button>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+
+          {% if not products %}
+          <div class="alert alert-warning mb-0">В меню нет доступных позиций. Добавьте их в разделе «Меню».</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm sticky-cart">
+        <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+          <span>Корзина</span>
+          <button type="button" class="btn btn-link btn-sm p-0" id="clear-cart">Очистить</button>
+        </div>
+        <div class="card-body">
+          <div id="cart-empty" class="text-muted small">Добавьте позиции из меню.</div>
+          <div id="cart-items"></div>
+          <hr>
+          <div class="d-flex justify-content-between fs-5 mb-3">
+            <span>Итого:</span>
+            <span><span class="fw-bold" id="cart-total">0</span> ₽</span>
+          </div>
+          <input type="hidden" name="items" id="items-input" value="[]">
+
+          <div class="mb-3">
+            <label class="form-label" for="client-select">Клиент</label>
+            <select class="form-select" name="client_id" id="client-select">
+              <option value="">Без клиента</option>
+              {% for client in clients %}
+              <option value="{{ client.id }}" data-address="{{ client.address }}"
+                      {{ 'selected' if form.get('client_id')|string == client.id|string }}>
+                {{ client.name }} · {{ client.phone }}
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Для доставки адрес клиента подставится автоматически.</div>
+          </div>
+
+          <div class="mb-3">
+            <span class="form-label d-block">Способ получения</span>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="order_type" id="type-pickup"
+                     value="pickup" {{ 'checked' if form.get('order_type', 'pickup') != 'delivery' }}>
+              <label class="btn btn-outline-danger" for="type-pickup">Самовывоз</label>
+              <input type="radio" class="btn-check" name="order_type" id="type-delivery"
+                     value="delivery" {{ 'checked' if form.get('order_type') == 'delivery' }}>
+              <label class="btn btn-outline-danger" for="type-delivery">Доставка</label>
+            </div>
+          </div>
+
+          <div class="mb-3" id="address-block" hidden>
+            <label class="form-label" for="address">Адрес доставки</label>
+            <input class="form-control" id="address" name="address"
+                   value="{{ form.get('address', '') }}" placeholder="Улица, дом, квартира">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="comment">Комментарий</label>
+            <textarea class="form-control" id="comment" name="comment" rows="2"
+                      placeholder="Пожелания к заказу">{{ form.get('comment', '') }}</textarea>
+          </div>
+
+          <button class="btn btn-danger w-100" type="submit" id="submit-order">Оформить заказ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/order.js') }}"></script>
+{% endblock %}
