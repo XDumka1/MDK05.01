@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Кухня{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Экран кухни</h1>
+    <p class="text-muted mb-0">Заказы, которые нужно приготовить</p>
+  </div>
+  <span class="badge text-bg-warning fs-6">
+    Всего: {{ columns.accepted|length + columns.preparing|length + columns.ready|length }}
+  </span>
+</div>
+
+<div class="row g-3">
+  {% set column_titles = {
+    'accepted': ('Приняты', 'secondary'),
+    'preparing': ('Готовятся', 'warning'),
+    'ready': ('Готовы к выдаче', 'success')
+  } %}
+  {% for status, orders in columns.items() %}
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">{{ column_titles[status][0] }}</span>
+        <span class="badge text-bg-{{ column_titles[status][1] }}">{{ orders|length }}</span>
+      </div>
+      <div class="card-body kitchen-column">
+        {% for order in orders %}
+        <div class="card mb-2 border-{{ column_titles[status][1] }}">
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-bold">Заказ №{{ order.id }}</div>
+                <div class="small text-muted">{{ order.created_at|dt }}</div>
+              </div>
+              <span class="badge text-bg-light">{{ ORDER_TYPE_LABELS[order.order_type] }}</span>
+            </div>
+            <div class="mt-2"><span class="text-muted small">Состав:</span><br>{{ order.items_text or '—' }}</div>
+            {% if order.comment %}
+            <div class="mt-2 small text-danger">Комментарий: {{ order.comment }}</div>
+            {% endif %}
+            <div class="d-flex justify-content-between align-items-center mt-3 gap-2">
+              <span class="fw-semibold">{{ order.total|money }} ₽</span>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('orders.detail', order_id=order.id) }}">Открыть</a>
+                {% if status == 'accepted' %}
+                <form method="post" action="{{ url_for('orders.advance', order_id=order.id) }}">
+                  <input type="hidden" name="action" value="preparing">
+                  <button class="btn btn-sm btn-warning" type="submit">Начать готовку</button>
+                </form>
+                {% elif status == 'preparing' %}
+                <form method="post" action="{{ url_for('orders.advance', order_id=order.id) }}">
+                  <input type="hidden" name="action" value="ready">
+                  <button class="btn btn-sm btn-success" type="submit">Готово</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-muted small">Заказов нет.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

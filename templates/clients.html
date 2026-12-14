@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Клиенты{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Клиенты</h1>
+    <p class="text-muted mb-0">База клиентов и история заказов</p>
+  </div>
+  <a class="btn btn-danger" href="{{ url_for('clients.new') }}">+ Добавить клиента</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5">
+    <input class="form-control" type="search" name="q" value="{{ query }}"
+           placeholder="Поиск по имени или телефону">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-secondary" type="submit">Найти</button>
+    {% if query %}<a class="btn btn-link" href="{{ url_for('clients.index') }}">Сбросить</a>{% endif %}
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  {% if clients %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Клиент</th>
+          <th>Телефон</th>
+          <th>Адрес</th>
+          <th class="text-center">Заказов</th>
+          <th class="text-end">Сумма завершённых</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for client in clients %}
+        <tr>
+          <td>
+            <a class="fw-semibold text-decoration-none" href="{{ url_for('clients.detail', client_id=client.id) }}">
+              {{ client.name }}
+            </a>
+            {% if client.note %}<div class="small text-muted">{{ client.note }}</div>{% endif %}
+          </td>
+          <td class="text-nowrap">{{ client.phone }}</td>
+          <td class="small text-muted">{{ client.address or '—' }}</td>
+          <td class="text-center">{{ client.orders_count }}</td>
+          <td class="text-end">{{ client.total_spent|money }} ₽</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('clients.edit', client_id=client.id) }}">Изменить</a>
+            {% if current_user.role_code in ('manager', 'cashier') %}
+            <a class="btn btn-sm btn-danger" href="{{ url_for('orders.new', client_id=client.id) }}">Заказ</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-muted">Клиенты не найдены.</div>
+  {% endif %}
+</div>
+{% endblock %}

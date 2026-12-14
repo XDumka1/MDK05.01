@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование клиента' if client else 'Новый клиент' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 mb-0">{{ 'Редактирование клиента' if client else 'Новый клиент' }}</h1>
+      <a class="btn btn-outline-secondary btn-sm"
+         href="{{ url_for('clients.detail', client_id=client.id) if client else url_for('clients.index') }}">← Назад</a>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label" for="name">Имя / название</label>
+            <input class="form-control" id="name" name="name" value="{{ form.get('name', '') }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="phone">Телефон</label>
+            <input class="form-control" id="phone" name="phone" value="{{ form.get('phone', '') }}"
+                   placeholder="+7 900 000-00-00" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="address">Адрес доставки</label>
+            <input class="form-control" id="address" name="address" value="{{ form.get('address', '') }}"
+                   placeholder="Улица, дом, квартира">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="note">Примечание</label>
+            <textarea class="form-control" id="note" name="note" rows="2"
+                      placeholder="Например: без лука">{{ form.get('note', '') }}</textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-danger" type="submit">{{ 'Сохранить' if client else 'Добавить' }}</button>
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('clients.detail', client_id=client.id) if client else url_for('clients.index') }}">Отмена</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

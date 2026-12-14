@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Чек по заказу №{{ order.id }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Courier New", monospace;
+      max-width: 360px;
+      margin: 24px auto;
+      color: #000;
+      font-size: 14px;
+    }
+    h1 { font-size: 18px; text-align: center; margin: 0 0 4px; }
+    .muted { color: #555; }
+    .center { text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { padding: 3px 0; vertical-align: top; }
+    td.price, th.price { text-align: right; white-space: nowrap; }
+    td.qty { text-align: center; }
+    .total { font-size: 17px; font-weight: bold; border-top: 1px dashed #000; padding-top: 6px; }
+    .print-btn { display: block; margin: 24px auto 0; padding: 8px 20px; cursor: pointer; }
+    @media print {
+      .print-btn { display: none; }
+      body { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>ПИЦЦЕРИЯ «ПЕППЕРОНИ»</h1>
+  <div class="center muted">г. Москва, ул. Центральная, д. 1<br>Тел.: +7 (495) 000-00-00</div>
+  <div class="center" style="margin-top:8px;">КАССОВЫЙ ЧЕК</div>
+
+  <hr>
+  <div>Заказ №{{ order.id }}</div>
+  <div>Дата: {{ order.created_at|dt }}</div>
+  <div>Тип: {{ ORDER_TYPE_LABELS[order.order_type] }}</div>
+  {% if order.client_name %}<div>Клиент: {{ order.client_name }}</div>{% endif %}
+  {% if order.order_type == 'delivery' %}<div>Адрес: {{ order.address }}</div>{% endif %}
+  <hr>
+
+  <table>
+    <thead>
+      <tr><th>Наименование</th><th class="qty">Кол.</th><th class="price">Сумма</th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.name }} {{ item.size_label }}</td>
+        <td class="qty">{{ item.qty }}</td>
+        <td class="price">{{ item.sum|money }} ₽</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="total">ИТОГО: {{ order.total|money }} ₽</div>
+  <div>Способ оплаты: наличные / карта</div>
+  <div>Кассир: {{ order.cashier_name }}</div>
+
+  <hr>
+  <div class="center muted">Спасибо за заказ!<br>Ждём вас снова</div>
+
+  <button class="print-btn" onclick="window.print()">Печать</button>
+</body>
+</html>

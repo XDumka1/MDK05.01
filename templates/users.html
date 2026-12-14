@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Сотрудники и роли</h1>
+    <p class="text-muted mb-0">Учётные записи и права доступа</p>
+  </div>
+  <a class="btn btn-danger" href="{{ url_for('users.new') }}">+ Добавить сотрудника</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Сотрудник</th>
+          <th>Логин</th>
+          <th>Роль</th>
+          <th>Статус</th>
+          <th>Создан</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="fw-semibold">
+            {{ user.full_name }}
+            {% if user.id == current_user.id %}<span class="badge text-bg-light ms-1">это вы</span>{% endif %}
+          </td>
+          <td><code>{{ user.login }}</code></td>
+          <td>
+            <span class="badge text-bg-{{ 'dark' if user.role_code == 'manager' else ('info' if user.role_code == 'cashier' else 'warning') }}">
+              {{ user.role_name }}
+            </span>
+          </td>
+          <td>
+            {% if user.is_active %}
+            <span class="badge text-bg-success">Активен</span>
+            {% else %}
+            <span class="badge text-bg-secondary">Отключён</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ user.created_at|dt }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('users.edit', user_id=user.id) }}">Изменить</a>
+            {% if user.id != current_user.id %}
+            <form class="d-inline" method="post" action="{{ url_for('users.toggle', user_id=user.id) }}">
+              <button class="btn btn-sm btn-link small {{ 'text-danger' if user.is_active else '' }}" type="submit">
+                {{ 'Отключить' if user.is_active else 'Включить' }}
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+  <div class="card-header bg-white fw-semibold">Права ролей</div>
+  <div class="card-body">
+    <div class="row g-3 small">
+      <div class="col-md-4">
+        <div class="fw-semibold mb-1">Менеджер</div>
+        <p class="text-muted mb-0">Полный доступ: меню, заказы, клиенты, сотрудники, отчёты.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="fw-semibold mb-1">Кассир</div>
+        <p class="text-muted mb-0">Оформление и ведение заказов, клиенты, печать чеков.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="fw-semibold mb-1">Повар</div>
+        <p class="text-muted mb-0">Экран кухни: перевод заказов в «Готовится» и «Готов».</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

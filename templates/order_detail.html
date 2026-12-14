@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">
+      Заказ №{{ order.id }}
+      <span class="badge text-bg-{{ STATUS_BADGES[order.status] }} align-middle">{{ STATUS_LABELS[order.status] }}</span>
+    </h1>
+    <div class="text-muted">
+      {{ order.created_at|dt }} · {{ ORDER_TYPE_LABELS[order.order_type] }} · оформил {{ order.cashier_name }}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('orders.index') }}">← К заказам</a>
+    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('orders.receipt', order_id=order.id) }}" target="_blank">Печать чека</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Состав заказа</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Позиция</th>
+              <th class="text-end">Цена</th>
+              <th class="text-center">Кол-во</th>
+              <th class="text-end">Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>
+                {{ item.name }}
+                {% if item.size_label %}<span class="text-muted small">{{ item.size_label }}</span>{% endif %}
+              </td>
+              <td class="text-end">{{ item.price|money }} ₽</td>
+              <td class="text-center">{{ item.qty }}</td>
+              <td class="text-end">{{ item.sum|money }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3" class="text-end">Итого:</th>
+              <th class="text-end fs-5">{{ order.total|money }} ₽</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">История статусов</div>
+      <div class="card-body">
+        <ul class="timeline list-unstyled mb-0">
+          {% for row in history %}
+          <li class="timeline-item">
+            <span class="badge text-bg-{{ STATUS_BADGES.get(row.status, 'secondary') }}">{{ STATUS_LABELS.get(row.status, row.status) }}</span>
+            <span class="text-muted small ms-2">{{ row.changed_at|dt }} · {{ row.author or 'система' }}</span>
+          </li>
+          {% else %}
+          <li class="text-muted">Нет записей.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    {% if transitions %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Действия</div>
+      <div class="card-body d-grid gap-2">
+        {% for next_status in transitions %}
+          {% if next_status == 'delivering' %}
+            <form method="post" action="{{ url_for('orders.advance', order_id=order.id) }}">
+              <input type="hidden" name="action" value="delivering">
+              <label class="form-label small mb-1" for="courier_name">Курьер</label>
+              <div class="input-group">
+                <input class="form-control" id="courier_name" name="courier_name"
+                       placeholder="ФИО курьера" required>
+                <button class="btn btn-primary" type="submit">В доставку</button>
+              </div>
+            </form>
+          {% elif next_status == 'cancelled' %}
+            <form method="post" action="{{ url_for('orders.advance', order_id=order.id) }}"
+                  onsubmit="return confirm('Отменить заказ №{{ order.id }}?');">
+              <input type="hidden" name="action" value="cancelled">
+              <button class="btn btn-outline-danger w-100" type="submit">Отменить заказ</button>
+            </form>
+          {% elif not (order.order_type == 'delivery' and order.status == 'ready' and next_status == 'completed') %}
+            <form method="post" action="{{ url_for('orders.advance', order_id=order.id) }}">
+              <input type="hidden" name="action" value="{{ next_status }}">
+              <button class="btn btn-{{ 'success' if next_status == 'completed' else 'warning' }} w-100" type="submit">
+                {% if next_status == 'preparing' %}Начать готовку
+                {% elif next_status == 'ready' %}Отметить готовым
+                {% elif next_status == 'completed' %}Завершить заказ
+                {% else %}{{ STATUS_LABELS[next_status] }}{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Клиент</div>
+      <div class="card-body">
+        {% if order.client_id %}
+        <div class="fw-semibold">{{ order.client_name }}</div>
+        <div>{{ order.client_phone }}</div>
+        {% if order.address %}<div class="small text-muted mt-1">{{ order.address }}</div>{% endif %}
+        <a class="small d-inline-block mt-2" href="{{ url_for('clients.detail', client_id=order.client_id) }}">Карточка клиента →</a>
+        {% else %}
+        <span class="text-muted">Заказ без привязки к клиенту.</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if order.order_type == 'delivery' %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Доставка</div>
+      <div class="card-body">
+        <div class="mb-2"><span class="text-muted small">Адрес:</span><br>{{ order.address or 'не указан' }}</div>
+        {% if delivery %}
+        <div class="mb-2"><span class="text-muted small">Курьер:</span><br>{{ delivery.courier_name }}</div>
+        <div>
+          <span class="text-muted small">Статус:</span>
+          {% if delivery.status == 'delivered' %}
+          <span class="badge text-bg-success">Доставлено</span>
+          <span class="small text-muted">{{ delivery.delivered_at|dt }}</span>
+          {% else %}
+          <span class="badge text-bg-primary">В пути</span>
+          {% endif %}
+        </div>
+        {% else %}
+        <span class="text-muted small">Курьер ещё не назначен.</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Комментарий</div>
+      <div class="card-body">
+        {{ order.comment or 'Без комментария' }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

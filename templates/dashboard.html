@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Панель{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Панель управления</h1>
+    <p class="text-muted mb-0">Сводка за сегодня — {{ stats.today_orders }} заказ(ов)</p>
+  </div>
+  {% if current_user.role_code in ('manager', 'cashier') %}
+  <a class="btn btn-danger" href="{{ url_for('orders.new') }}">+ Новый заказ</a>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Заказы сегодня</div>
+        <div class="display-6">{{ stats.today_orders }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Выручка сегодня</div>
+        <div class="display-6 text-success">{{ stats.today_revenue|money }} ₽</div>
+        <div class="small text-muted">по завершённым заказам</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Активные заказы</div>
+        <div class="display-6 text-warning">{{ stats.active_orders }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">Клиентов в базе</div>
+        <div class="display-6">{{ stats.clients_count }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Заказы в работе</span>
+    <a class="small" href="{{ url_for('orders.index') }}">Все заказы →</a>
+  </div>
+  {% if active %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>№</th>
+          <th>Время</th>
+          <th>Клиент</th>
+          <th>Тип</th>
+          <th>Кол-во</th>
+          <th>Сумма</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in active %}
+        <tr>
+          <td class="fw-semibold">{{ order.id }}</td>
+          <td>{{ order.created_at|dt }}</td>
+          <td>{{ order.client_name or '—' }}</td>
+          <td>{{ ORDER_TYPE_LABELS[order.order_type] }}</td>
+          <td>{{ order.items_count }}</td>
+          <td>{{ order.total|money }} ₽</td>
+          <td><span class="badge text-bg-{{ STATUS_BADGES[order.status] }}">{{ STATUS_LABELS[order.status] }}</span></td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('orders.detail', order_id=order.id) }}">Открыть</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-muted">Активных заказов нет.</div>
+  {% endif %}
+</div>
+{% endblock %}

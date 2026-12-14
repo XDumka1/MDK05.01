@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Пиццерия{% endblock %} · Пиццерия «Пепперони»</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+{% if current_user %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">Пиццерия</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"
+            aria-controls="navMain" aria-expanded="false" aria-label="Меню">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}">Панель</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('orders.index') }}">Заказы</a></li>
+        {% if current_user.role_code in ('manager', 'cashier') %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('orders.new') }}">Новый заказ</a></li>
+        {% endif %}
+        {% if current_user.role_code in ('manager', 'cook') %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('kitchen.index') }}">Кухня</a></li>
+        {% endif %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('clients.index') }}">Клиенты</a></li>
+        {% if current_user.role_code == 'manager' %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('menu.index') }}">Меню</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.index') }}">Отчёты</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('users.index') }}">Сотрудники</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-light small text-nowrap">
+          {{ current_user.name }}<br>
+          <span class="text-secondary">{{ current_user.role_name }}</span>
+        </span>
+        <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.logout') }}">Выйти</a>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container py-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+    </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

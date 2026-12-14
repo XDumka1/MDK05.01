@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Заказы{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Заказы</h1>
+  {% if current_user.role_code in ('manager', 'cashier') %}
+  <a class="btn btn-danger" href="{{ url_for('orders.new') }}">+ Новый заказ</a>
+  {% endif %}
+</div>
+
+<ul class="nav nav-pills flex-wrap mb-3 gap-1">
+  <li class="nav-item">
+    <a class="nav-link {{ 'active' if not status else '' }}"
+       href="{{ url_for('orders.index', q=query) }}">Все <span class="badge text-bg-secondary">{{ total_count }}</span></a>
+  </li>
+  {% for code, label in STATUS_LABELS.items() %}
+  <li class="nav-item">
+    <a class="nav-link {{ 'active' if status == code else '' }}"
+       href="{{ url_for('orders.index', status=code, q=query) }}">
+      {{ label }}
+      {% if counts.get(code) %}<span class="badge text-bg-secondary">{{ counts[code] }}</span>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+<form class="row g-2 mb-3" method="get">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <div class="col-md-5">
+    <input class="form-control" type="search" name="q" value="{{ query }}"
+           placeholder="Поиск: номер заказа, имя или телефон клиента">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-secondary" type="submit">Найти</button>
+    {% if query or status %}
+    <a class="btn btn-link" href="{{ url_for('orders.index') }}">Сбросить</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>№</th>
+          <th>Создан</th>
+          <th>Клиент</th>
+          <th>Тип</th>
+          <th>Кол-во</th>
+          <th>Сумма</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td class="fw-semibold">{{ order.id }}</td>
+          <td>{{ order.created_at|dt }}</td>
+          <td>
+            {{ order.client_name or 'Без клиента' }}
+            {% if order.client_phone %}<div class="small text-muted">{{ order.client_phone }}</div>{% endif %}
+          </td>
+          <td>{{ ORDER_TYPE_LABELS[order.order_type] }}</td>
+          <td>{{ order.items_count }}</td>
+          <td>{{ order.total|money }} ₽</td>
+          <td><span class="badge text-bg-{{ STATUS_BADGES[order.status] }}">{{ STATUS_LABELS[order.status] }}</span></td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('orders.detail', order_id=order.id) }}">Открыть</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-muted">Заказы не найдены.</div>
+  {% endif %}
+</div>
+{% endblock %}
