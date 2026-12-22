@@ -147,10 +147,16 @@
     </div>
     {% endif %}
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm mb-4">
       <div class="card-header bg-white fw-semibold">Комментарий</div>
       <div class="card-body">
         {{ order.comment or 'Без комментария' }}
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        {% include "_project_api.html" %}
       </div>
     </div>
   </div>

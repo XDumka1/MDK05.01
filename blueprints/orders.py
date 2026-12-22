@@ -6,6 +6,7 @@ from flask import (Blueprint, abort, flash, redirect, render_template, request,
 import constants
 import db
 from auth import login_required, role_required
+from project_api import load_extra, price_usd
 
 bp = Blueprint("orders", __name__, url_prefix="/orders")
 
@@ -229,10 +230,15 @@ def detail(order_id):
         if role != constants.ROLE_COOK or status in constants.COOK_ACTIONS
     ]
 
+    extra = None
+    if request.args.get("extra") == "1":
+        extra = load_extra(price_usd, order["total"])
+
     return render_template(
         "order_detail.html", order=order, items=items, delivery=delivery,
         history=history, transitions=transitions,
         can_cancel=constants.STATUS_CANCELLED in transitions,
+        extra=extra,
     )
 
 

@@ -1,0 +1,19 @@
+<section aria-label="Стоимость в долларах">
+  <h3 class="h5 mb-3">Стоимость в долларах</h3>
+  {% if extra %}
+    {% if extra.error %}
+      <p class="text-danger" role="alert">{{ extra.error }}</p>
+    {% else %}
+      {% if extra.demo %}<p class="small text-muted mb-1">Учебный пример</p>{% endif %}
+      <p class="fs-5 mb-1">{{ extra.text }}</p>
+      {% if not extra.demo %}
+        <p class="small mb-2"><a href="{{ extra.url }}">{{ extra.source }}</a></p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  <form method="get">
+    <button class="btn btn-outline-secondary btn-sm" type="submit" name="extra" value="1">
+      Показать в USD
+    </button>
+  </form>
+</section>
